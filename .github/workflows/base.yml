@@ -1,0 +1,19 @@
+name: Base
+on:
+  push: {branches: [main], paths: ["base/**", "chaves/**", "ferramentas/**"]}
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: apt}
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y apt-utils shellcheck
+      - run: |
+          set -euo pipefail
+          for f in base/raiz/opt/mackna/*.sh base/raiz/opt/mackna/migracoes/*.sh ferramentas/*.sh; do bash -n "$f"; done
+          shellcheck -S error -s bash base/raiz/opt/mackna/*.sh ferramentas/*.sh
+          mkdir -p novos; ferramentas/montar-base.sh "$(cat base/versao)" novos
+      - env: {GH_TOKEN: "${{ github.token }}", APT_CHAVE: "${{ secrets.APT_CHAVE }}"}
+        run: ferramentas/publicar.sh novos

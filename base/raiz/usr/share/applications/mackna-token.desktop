@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Token A3
+Exec=/opt/mackna/testar-token.sh
+Icon=/usr/share/mackna/token.svg
+Terminal=true
+Categories=Network;

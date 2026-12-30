@@ -1,0 +1,7 @@
+[Unit]
+Description=Procura atualizacoes do MackNa OS uma vez por dia
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1d
+[Install]
+WantedBy=timers.target

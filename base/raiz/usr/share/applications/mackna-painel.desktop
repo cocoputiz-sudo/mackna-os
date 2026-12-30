@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Painel
+Exec=bash -c 'bash /opt/mackna/instalar-painel-mackna.sh; read -rp Enter'
+Icon=/usr/share/mackna/mackna.svg
+Terminal=true
+Categories=Network;

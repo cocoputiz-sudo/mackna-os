@@ -1,0 +1,11 @@
+#!/bin/bash
+# Liga as atualizacoes num MackNa OS ja instalado no disco.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Rode com sudo."; exit 1; }
+grep -q '^ID=macknaos' /etc/os-release || { echo "Este computador nao usa o MackNa OS."; exit 1; }
+grep -q '^/dev/mapper/disco / ' /etc/fstab || { echo "Instale o sistema no computador antes (icone Instalar)."; exit 1; }
+R=${MACKNA_REPO:-https://github.com/cocoputiz-sudo/mackna-os/releases/download/apt}
+echo '@CHAVE@' | base64 -d | gpg --batch --yes --dearmor -o /usr/share/keyrings/mackna-os.gpg; chmod 644 /usr/share/keyrings/mackna-os.gpg
+mkdir -p /etc/apt/sources.list.d; echo "deb [arch=amd64 signed-by=/usr/share/keyrings/mackna-os.gpg] $R ./" > /etc/apt/sources.list.d/mackna-os.list
+apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confold --no-install-recommends mackna-base mackna-kernel
+echo; echo "PRONTO. Saia e entre de novo: o icone Atualizar aparece na area de trabalho."

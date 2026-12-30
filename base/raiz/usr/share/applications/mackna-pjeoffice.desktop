@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PJeOffice
+Exec=/opt/pjeoffice-pro/pjeoffice-pro.sh
+Icon=/usr/share/mackna/pje.svg
+Terminal=false
+Categories=Network;

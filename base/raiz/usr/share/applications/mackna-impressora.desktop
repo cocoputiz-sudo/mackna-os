@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Impressora
+Exec=/opt/mackna/impressora.sh
+Icon=/usr/share/mackna/impressora.svg
+Terminal=true
+Categories=Network;

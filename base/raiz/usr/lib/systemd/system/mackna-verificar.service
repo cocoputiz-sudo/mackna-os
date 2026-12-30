@@ -1,0 +1,8 @@
+[Unit]
+Description=Procura atualizacoes do MackNa OS
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+Nice=15
+ExecStart=/opt/mackna/verificar.sh

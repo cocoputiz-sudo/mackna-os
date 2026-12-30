@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atualizar
+Exec=/opt/mackna/atualizar.sh
+Icon=/usr/share/mackna/atualizar.svg
+Terminal=true
+Categories=System;

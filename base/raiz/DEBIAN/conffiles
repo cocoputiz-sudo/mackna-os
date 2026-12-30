@@ -1,0 +1,3 @@
+/etc/apt/preferences.d/mackna
+/etc/xdg/autostart/mackna-ao-entrar.desktop
+/etc/default/grub.d/mackna.cfg

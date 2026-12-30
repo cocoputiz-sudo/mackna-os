@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Backup
+Exec=/opt/mackna/backup.sh
+Icon=/usr/share/mackna/backup.svg
+Terminal=true
+Categories=Network;

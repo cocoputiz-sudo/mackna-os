@@ -1,0 +1,57 @@
+name: Kernel
+on:
+  push: {branches: [main], paths: ["kernel/config", "kernel/revisao", "kernel/serie", "ferramentas/*-kernel.*", ".github/workflows/kernel.yml"]}
+  schedule: [{cron: "17 7 * * *"}]
+  workflow_dispatch:
+    inputs: {forcar: {description: "Compilar mesmo sem versao nova (numero da revisao)", default: "", type: string}}
+permissions: {contents: read}
+concurrency: {group: kernel}
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    outputs: {fonte: "${{ steps.v.outputs.fonte }}", versao: "${{ steps.v.outputs.versao }}", serie: "${{ steps.v.outputs.serie }}", novo: "${{ steps.v.outputs.novo }}", rev: "${{ steps.v.outputs.rev }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env: {GH_TOKEN: "${{ github.token }}", FORCAR: "${{ inputs.forcar }}"}
+        run: |
+          set -euo pipefail
+          read -r fonte versao serie < <(python3 ferramentas/escolher-kernel.py)
+          rev=$(tr -cd 0-9 < kernel/revisao); if [[ "$FORCAR" =~ ^[0-9]+$ ]]; then rev=$FORCAR; fi
+          novo=sim; if gh release view apt --json assets -q '.assets[].name' 2>/dev/null | grep -x "mackna-kernel_${versao}-${rev}_amd64.deb"; then novo=nao; fi
+          echo "Kernel $versao, revisao $rev, novo: $novo"
+          printf 'fonte=%s\nversao=%s\nserie=%s\nrev=%s\nnovo=%s\n' "$fonte" "$versao" "$serie" "$rev" "$novo" >> "$GITHUB_OUTPUT"
+  compilar:
+    needs: verificar
+    if: needs.verificar.outputs.novo == 'sim'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env: {FONTE: "${{ needs.verificar.outputs.fonte }}", VERSAO: "${{ needs.verificar.outputs.versao }}", REV: "${{ needs.verificar.outputs.rev }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential flex bison bc libelf-dev libssl-dev cpio kmod rsync debhelper xz-utils busybox-static cryptsetup-bin qemu-system-x86
+      - run: ferramentas/baixar-kernel.sh "$FONTE" "$RUNNER_TEMP/k"
+      - run: mkdir -p saida && ferramentas/montar-kernel.sh "$VERSAO" "$RUNNER_TEMP/k/linux-$FONTE" saida
+      - name: Ligar o kernel numa maquina virtual
+        run: |
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+          ferramentas/testar-kernel.sh saida/linux-image-*.deb
+      - uses: actions/upload-artifact@v4
+        with: {name: kernel, path: "saida/*.deb", retention-days: 5}
+  publicar:
+    needs: [verificar, compilar]
+    runs-on: ubuntu-24.04
+    permissions: {contents: write}
+    concurrency: {group: apt}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: kernel, path: novos}
+      - run: sudo apt-get update && sudo apt-get install -y apt-utils
+      - env: {GH_TOKEN: "${{ github.token }}", APT_CHAVE: "${{ secrets.APT_CHAVE }}"}
+        run: ferramentas/publicar.sh novos
+      - env: {SERIE: "${{ needs.verificar.outputs.serie }}", VERSAO: "${{ needs.verificar.outputs.versao }}"}
+        run: |
+          echo "$SERIE" > kernel/serie; echo "$VERSAO" > kernel/publicado
+          git config user.name "MackNa OS"; git config user.email "mackna-os@users.noreply.github.com"
+          git add kernel; git diff --cached --quiet || { git commit -m "Kernel $VERSAO publicado"; git pull --rebase; git push; }

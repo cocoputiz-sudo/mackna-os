@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=MackNa OS ao entrar
+Exec=/opt/mackna/ao-entrar.sh
+NoDisplay=true

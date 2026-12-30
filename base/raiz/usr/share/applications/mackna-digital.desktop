@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Digital
+Exec=/opt/mackna/cadastrar-digital.sh
+Icon=/usr/share/mackna/digital.svg
+Terminal=true
+Categories=Network;

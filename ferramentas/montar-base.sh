@@ -14,7 +14,7 @@ Architecture: all
 Maintainer: MackNa OS <mackna-os@users.noreply.github.com>
 Section: misc
 Priority: optional
-Depends: bash, sudo, libnotify-bin, wmctrl, restic, cups-client, openssh-client, grub2-common, systemd-timesyncd
+Depends: bash, sudo, libnotify-bin, wmctrl, restic, cups-client, openssh-client, grub2-common, systemd-timesyncd, tlp, i965-va-driver
 Description: Visual, ferramentas e atualizador do MackNa OS
 C
 dpkg-deb --root-owner-group -Zxz --build "$T" "$S/mackna-base_${V}_all.deb"

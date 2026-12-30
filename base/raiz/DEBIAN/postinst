@@ -2,6 +2,6 @@
 set -e
 if [ "$1" = configure ]; then
   [ -e /etc/default/grub ] || : > /etc/default/grub
-  if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; systemctl enable --now mackna-verificar.timer >/dev/null 2>&1 || true; else systemctl enable mackna-verificar.timer >/dev/null 2>&1 || true; fi
+  if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; systemctl try-reload-or-restart tlp >/dev/null 2>&1 || true; systemctl enable --now mackna-verificar.timer >/dev/null 2>&1 || true; else systemctl enable mackna-verificar.timer >/dev/null 2>&1 || true; fi
   if [ -e /boot/grub/grub.cfg ] && grep -q "^/dev/mapper/disco / " /etc/fstab; then update-grub || true; fi
 fi

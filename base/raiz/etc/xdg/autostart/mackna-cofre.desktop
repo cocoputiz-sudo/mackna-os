@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Abrir o cofre de senhas
+Exec=/opt/mackna/abrir-cofre.sh
+NoDisplay=true

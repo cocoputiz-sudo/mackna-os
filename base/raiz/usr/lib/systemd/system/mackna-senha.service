@@ -1,0 +1,8 @@
+[Unit]
+Description=Entrega da senha do disco ao cofre do usuario
+ConditionPathExists=/run/mackna/senha
+[Service]
+Type=exec
+ExecStart=/opt/mackna/entregar-senha.sh
+[Install]
+WantedBy=multi-user.target

@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 R=/home/claude/macknaos/deb13b; C="chroot $R"
-make -s -C /home/claude/macknaos/linux INSTALL_MOD_PATH=$R/usr INSTALL_MOD_STRIP=1 modules_install
-echo macknaos > $R/etc/hostname; printf '127.0.0.3 localhost macknaos\n::1 localhost\n' > $R/etc/hosts
-printf 'NAME="MackNa OS"\nPRETTY_NAME="MackNa OS 0.3"\nID=macknaos\nID_LIKE=debian\nVERSION_ID="0.3"\nVERSION_CODENAME=trixie\n' > $R/etc/os-release
+V=0.4
+echo macknaos > $R/etc/hostname; printf '127.0.0.1 localhost macknaos\n::1 localhost\n' > $R/etc/hosts
+printf 'NAME="MackNa OS"\nPRETTY_NAME="MackNa OS 0.4"\nID=macknaos\nID_LIKE=debian\nVERSION_ID="0.4"\nVERSION_CODENAME=trixie\n' > $R/etc/os-release
 S="main contrib non-free non-free-firmware"; K="signed-by=/usr/share/keyrings/debian-archive-keyring.gpg"
 printf "deb [$K] https://deb.debian.org/debian trixie $S\ndeb [$K] https://deb.debian.org/debian trixie-updates $S\ndeb [$K] https://security.debian.org/debian-security trixie-security $S\n" > $R/etc/apt/sources.list
 echo 'pt_BR.UTF-8 UTF-8' > $R/etc/locale.gen; $C locale-gen >/dev/null; echo 'LANG=pt_BR.UTF-8' > $R/etc/default/locale
@@ -73,7 +73,6 @@ mkdir -p $R/etc/systemd/user $R/etc/tlp.d
 printf '[Unit]\nDescription=Backup do MackNa OS\n[Service]\nType=oneshot\nNice=15\nIOSchedulingClass=idle\nExecStart=/opt/mackna/backup.sh auto\n' > $R/etc/systemd/user/mackna-backup.service
 printf '[Unit]\nDescription=Backup diario\n[Timer]\nOnStartupSec=15min\nOnUnitActiveSec=6h\n[Install]\nWantedBy=timers.target\n' > $R/etc/systemd/user/mackna-backup.timer
 printf 'START_CHARGE_THRESH_BAT0=75\nSTOP_CHARGE_THRESH_BAT0=80\nSTART_CHARGE_THRESH_BAT1=75\nSTOP_CHARGE_THRESH_BAT1=80\nUSB_AUTOSUSPEND=0\n' > $R/etc/tlp.d/50-mackna.conf
-cp /home/claude/macknaos/linux/.config $R/boot/config-7.4.0-mackna; cp /home/claude/macknaos/linux/System.map $R/boot/System.map-7.4.0-mackna
 for a in instalar painel token digital backup impressora pjeoffice; do cp -p $R/usr/share/applications/mackna-$a.desktop "$H/Área de trabalho/"; done
 cat > $R/opt/mackna/confiar-icones.sh <<'T'
 #!/bin/bash
@@ -91,7 +90,7 @@ xfdesktop --reload
 T
 chmod 755 $R/opt/mackna/confiar-icones.sh
 cp /home/claude/macknaos/fundo.png $R/usr/share/mackna/fundo.png
-printf 'MackNa OS 0.3 \\n \\l\n\n' > $R/etc/issue
+printf 'MackNa OS 0.4 \\n \\l\n\n' > $R/etc/issue
 printf '[Desktop Entry]\nType=Application\nName=Confiar icones\nExec=/opt/mackna/confiar-icones.sh\n' > $H/.config/autostart/confiar.desktop
 bash /home/claude/macknaos/visual.sh $R
 bash /home/claude/macknaos/atalhos.sh $R
@@ -107,7 +106,18 @@ $C systemctl enable NetworkManager lightdm pcscd.socket bluetooth zramswap tlp n
 $C systemctl set-default graphical.target >/dev/null 2>&1
 printf 'kvm\nvhost_vsock\n' > $R/etc/modules-load.d/mackna.conf
 cp /home/claude/macknaos/instalar-no-disco.sh $R/opt/mackna/; chown root:root $R/opt/mackna/instalar-no-disco.sh; chmod 755 $R/opt/mackna/instalar-no-disco.sh
-cp /home/claude/macknaos/linux/arch/x86/boot/bzImage $R/boot/vmlinuz-7.4.0-mackna
-rm -f $R/boot/kernel
-chroot $R depmod 7.4.0-mackna
 : > $R/etc/machine-id; : > $R/etc/fstab
+# Pacotes do proprio MackNa OS (os mesmos das atualizacoes): base e kernel
+P=/home/claude/macknaos/rep4
+rm -rf $R/usr/lib/modules/*-mackna $R/boot/*-mackna
+cp $P/linux-image-*.deb $P/mackna-kernel_*.deb $P/mackna-base_*.deb $R/tmp/
+cp /etc/resolv.conf $R/etc/resolv.conf; printf '#!/bin/sh\nexit 101\n' > $R/usr/sbin/policy-rc.d; chmod 755 $R/usr/sbin/policy-rc.d
+mount -t proc proc $R/proc; mount --bind /dev $R/dev; mount -t devpts devpts $R/dev/pts 2>/dev/null || true
+O="-o Dir::Etc::sourcelist=/tmp/f.list -o Dir::Etc::sourceparts=/dev/null -o Dir::Etc::preferencesparts=/dev/null -o APT::Sandbox::User=root"
+$C sh -c "export DEBIAN_FRONTEND=noninteractive; apt-get $O update; apt-get $O -y upgrade; apt-get $O -y -o Dpkg::Options::=--force-confnew install --no-install-recommends --reinstall --allow-downgrades /tmp/mackna-base_*.deb /tmp/linux-image-*.deb /tmp/mackna-kernel_*.deb" > /tmp/iso-pacotes.log 2>&1; r=$?
+umount $R/dev/pts $R/dev $R/proc; rm -f $R/usr/sbin/policy-rc.d $R/tmp/*.deb $R/boot/initrd.img-*; : > $R/etc/resolv.conf
+[ $r = 0 ] || { tail -5 /tmp/iso-pacotes.log; exit 1; }
+for a in atualizar monitor diagnostico; do cp -p $R/usr/share/applications/mackna-$a.desktop "$H/Área de trabalho/"; chmod 755 "$H/Área de trabalho/mackna-$a.desktop"; done
+sed -i 's|xfce4-session-logout|/opt/mackna/monitor.sh|' $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
+mkdir -p $H/.config/mackna/migracoes; for m in $R/opt/mackna/migracoes/*.sh; do touch $H/.config/mackna/migracoes/$(basename $m); done
+$C chown -R mackna:mackna /home/mackna; : > $R/etc/machine-id

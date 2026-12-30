@@ -2,6 +2,13 @@
 set -e
 if [ "$1" = configure ]; then
   [ -e /etc/default/grub ] || : > /etc/default/grub
-  if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; sysctl -q -p /etc/sysctl.d/60-mackna.conf || true; systemctl try-reload-or-restart tlp >/dev/null 2>&1 || true; systemctl enable --now mackna-verificar.timer >/dev/null 2>&1 || true; else systemctl enable mackna-verificar.timer >/dev/null 2>&1 || true; fi
+  sed -i -E 's/^127\.0\.0\.[234]([[:space:]]+localhost)/127.0.0.1\1/' /etc/hosts || true
+  systemctl enable mackna-verificar.timer mackna-senha.service mackna-senha-unica.timer >/dev/null 2>&1 || true
+  if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    sysctl -q -p /etc/sysctl.d/60-mackna.conf || true
+    systemctl try-reload-or-restart tlp >/dev/null 2>&1 || true
+    systemctl start mackna-verificar.timer >/dev/null 2>&1 || true
+  fi
   if [ -e /boot/grub/grub.cfg ] && grep -q "^/dev/mapper/disco / " /etc/fstab; then update-grub || true; fi
 fi

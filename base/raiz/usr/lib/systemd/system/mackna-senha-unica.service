@@ -1,0 +1,9 @@
+[Unit]
+Description=Prepara a senha unica do MackNa OS
+ConditionPathExists=!/var/lib/mackna/senha-unica
+ConditionPathExists=/dev/mapper/disco
+After=multi-user.target
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=/opt/mackna/senha-unica.sh automatico

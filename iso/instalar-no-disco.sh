@@ -35,32 +35,23 @@ mkdir -p $T/{proc,sys,dev,run,tmp,mnt,media}; chmod 1777 $T/tmp
 echo "3/5 Configurando"
 U=$(blkid -s UUID -o value /dev/mapper/disco); BU=$(blkid -s UUID -o value $(p 3)); LU=$(blkid -s UUID -o value $(p 4)); E=$(blkid -s UUID -o value $(p 2))
 printf '/dev/mapper/disco / ext4 defaults,noatime 0 1\nUUID=%s /boot ext4 defaults 0 2\nUUID=%s /boot/efi vfat umask=0077 0 2\n' "$BU" "$E" > $T/etc/fstab
-printf 'disco UUID=%s none luks,discard\n' "$LU" > $T/etc/crypttab
+printf 'disco UUID=%s none luks,discard,initramfs,keyscript=/opt/mackna/chave-disco.sh\n' "$LU" > $T/etc/crypttab
 sed -i 's/^GRUB_ENABLE_CRYPTODISK.*//' $T/etc/default/grub 2>/dev/null
 chroot $T usermod -c "$quem" mackna
 : > $T/etc/machine-id
 rm -f $T/etc/lightdm/lightdm.conf.d/50-mackna.conf $T/etc/sudoers.d/mackna-instalar $T/usr/share/applications/mackna-instalar.desktop
 rm -f "$T/home/mackna/Área de trabalho/mackna-instalar.desktop"; rm -rf $T/home/mackna/.local/share/keyrings
 printf 'mackna:%s\n' "$s1" | chroot $T chpasswd || erro "falha ao gravar a senha"; unset s1 s2
-mkdir -p $T/boot/grub
-cat > $T/boot/grub/grub.cfg <<G
-set timeout=2
-set default=0
-insmod part_gpt
-insmod ext2
-search --no-floppy --fs-uuid --set=root $BU
-menuentry "MackNa OS" { linux /vmlinuz-7.4.0-mackna root=/dev/mapper/disco ro quiet loglevel=3
- initrd /initrd.img-7.4.0-mackna }
-menuentry "MackNa OS (video basico)" { linux /vmlinuz-7.4.0-mackna root=/dev/mapper/disco ro nomodeset
- initrd /initrd.img-7.4.0-mackna }
-G
+mkdir -p $T/boot/grub $T/var/lib/mackna
 for d in proc sys dev; do mount --rbind /$d $T/$d && mount --make-rslave $T/$d; done
-chroot $T update-initramfs -c -k 7.4.0-mackna >/tmp/initramfs.log 2>&1 || erro "falha no initramfs, veja /tmp/initramfs.log"
-lsinitramfs $T/boot/initrd.img-7.4.0-mackna > /tmp/initramfs.lista 2>/dev/null; grep -q 'sbin/cryptsetup' /tmp/initramfs.lista || erro "initramfs sem suporte ao disco criptografado"
+K=$(uname -r); printf '[Seat:*]\nautologin-user=mackna\nautologin-user-timeout=0\nautologin-session=xfce\n' > $T/etc/lightdm/lightdm.conf.d/45-mackna-senha-unica.conf; echo ligada > $T/var/lib/mackna/senha-unica
+chroot $T update-initramfs -c -k $K >/tmp/initramfs.log 2>&1 || erro "falha no initramfs, veja /tmp/initramfs.log"
+lsinitramfs $T/boot/initrd.img-$K > /tmp/initramfs.lista 2>/dev/null; grep -q 'sbin/cryptsetup' /tmp/initramfs.lista || erro "initramfs sem suporte ao disco criptografado"; grep -q chave-disco /tmp/initramfs.lista || erro "initramfs sem o pedido de senha"
+chroot $T update-grub >/tmp/grub0.log 2>&1; grep -q "vmlinuz-$K root=/dev/mapper/disco" $T/boot/grub/grub.cfg || erro "menu de inicializacao incompleto, veja /tmp/grub0.log"
 umount -R $T/dev $T/sys $T/proc
 echo "4/5 Instalando a inicializacao"
 grub-install --target=i386-pc --boot-directory=$T/boot $D >/tmp/grub1.log 2>&1 || erro "GRUB BIOS falhou, veja /tmp/grub1.log"
 grub-install --target=x86_64-efi --efi-directory=$T/boot/efi --boot-directory=$T/boot --removable --no-nvram >/tmp/grub2.log 2>&1 || erro "GRUB UEFI falhou, veja /tmp/grub2.log"
 echo "5/5 Finalizando"; sync; umount $T/boot/efi && umount $T/boot && umount $T || erro "falha ao desmontar"; sync; cryptsetup close disco 2>/dev/null || cryptsetup close --deferred disco 2>/dev/null || true
-echo; echo "PRONTO. Desligue, tire o pendrive e ligue de novo."; echo "Usuario: mackna. A mesma senha e pedida duas vezes: para abrir o disco e para entrar."
+echo; echo "PRONTO. Desligue, tire o pendrive e ligue de novo."; echo "Usuario: mackna. A senha e pedida uma vez, ao ligar. Ela tambem vale no terminal e na tela bloqueada."
 read -rp "Enter para fechar" _

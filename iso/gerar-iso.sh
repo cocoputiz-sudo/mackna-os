@@ -29,15 +29,15 @@ exec switch_root /novo /sbin/init
 T
 chmod 755 $I/init
 (cd $I && find . | cpio -o -H newc --quiet | gzip -9) > $O/boot/initrd.gz
-cp $B/linux/arch/x86/boot/bzImage $O/boot/kernel
+cp $(ls -1 $B/deb13b/boot/vmlinuz-*-mackna | sort -V | tail -1) $O/boot/kernel
 mksquashfs $B/deb13b $O/mackna/sistema.sfs -noappend -comp zstd -Xcompression-level 15 -no-progress -wildcards -e 'var/cache/apt/*' 'tmp/*' 'proc/*' 'sys/*' 'dev/*' 'run/*' 'home/mackna/.cache/*' >/tmp/sq.log
 cat > $O/boot/grub/grub.cfg <<'T'
 set timeout=4
 set default=0
-menuentry "MackNa OS 0.3" { linux /boot/kernel quiet loglevel=3 console=ttyS0,115200 console=tty0
+menuentry "MackNa OS 0.4" { linux /boot/kernel quiet loglevel=3 console=ttyS0,115200 console=tty0
  initrd /boot/initrd.gz }
-menuentry "MackNa OS 0.3 (video basico)" { linux /boot/kernel nomodeset
+menuentry "MackNa OS 0.4 (video basico)" { linux /boot/kernel nomodeset
  initrd /boot/initrd.gz }
 T
-grub-mkrescue -volid MACKNAOS -o $B/macknaos-0.3.iso $O >/tmp/grub.log 2>&1
-ls -lh $B/macknaos-0.3.iso $O/mackna/sistema.sfs
+grub-mkrescue -volid MACKNAOS -o $B/macknaos-0.4.iso $O >/tmp/grub.log 2>&1
+ls -lh $B/macknaos-0.4.iso $O/mackna/sistema.sfs

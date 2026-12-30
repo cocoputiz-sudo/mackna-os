@@ -3,7 +3,7 @@
 set -euo pipefail
 N=$(realpath "$1"); A=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); GNUPGHOME=$(mktemp -d); export GNUPGHOME
 FP=$(gpg --show-keys --with-colons "$A/chaves/mackna-os.asc" | awk -F: '/^fpr/{print $10;exit}')
-[ -n "${APT_CHAVE:-}" ] || { echo "Falta o segredo APT_CHAVE"; exit 1; }; gpg --batch -q --import <<<"$APT_CHAVE"; gpg --list-secret-keys "$FP" >/dev/null
+"$A/ferramentas/importar-chave.py"; gpg --list-secret-keys "$FP" >/dev/null
 gh release view apt >/dev/null 2>&1 || gh release create apt --title "Repositorio de atualizacoes" --notes "Usado pelo icone Atualizar do MackNa OS." --latest=false
 gh release download apt -p '*.deb' -D "$T" 2>/dev/null || true
 cp "$N"/*.deb "$T/"

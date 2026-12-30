@@ -10,7 +10,7 @@ echo; echo "Novidades:"; L=$(apt list --upgradable 2>/dev/null | grep / | sed 's
 [ -n "$L" ] || { sudo /opt/mackna/verificar.sh --sem-buscar; fim 0; }
 echo; read -rp "Instalar agora? [S/n] " r; [[ "$r" =~ ^[nN] ]] && fim 0
 sudo env DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold --with-new-pkgs upgrade || { echo; echo "Algo falhou. Nada foi apagado; mande uma foto desta tela."; fim 1; }
-sudo /opt/mackna/limpar-kernels.sh; sudo /opt/mackna/verificar.sh --sem-buscar
+/opt/mackna/ao-entrar.sh --so-mudancas; sudo /opt/mackna/limpar-kernels.sh; sudo /opt/mackna/verificar.sh --sem-buscar
 novo=$(ls -1 /boot/vmlinuz-* | sed 's|.*/vmlinuz-||' | sort -V | tail -1)
 echo; echo "PRONTO."
 [ "$novo" != "$(uname -r)" ] && echo "Ha um kernel novo ($novo). Reinicie quando puder." && echo "Se algo falhar, ao ligar escolha a segunda linha (Advanced options) e depois o kernel anterior."

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor
+GenericName=Monitor do sistema
+Keywords=memoria;ram;cpu;processador;temperatura;rede;gerenciador;tarefas;
+Exec=/opt/mackna/monitor.sh
+Icon=/usr/share/mackna/monitor.svg
+Terminal=false
+Categories=System;

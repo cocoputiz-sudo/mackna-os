@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Diagnóstico
+Exec=/opt/mackna/diagnostico.sh
+Icon=/usr/share/mackna/diagnostico.svg
+Terminal=true
+Categories=System;

@@ -2,3 +2,4 @@
 /etc/xdg/autostart/mackna-ao-entrar.desktop
 /etc/default/grub.d/mackna.cfg
 /etc/tlp.d/60-mackna-desempenho.conf
+/etc/sysctl.d/60-mackna.conf

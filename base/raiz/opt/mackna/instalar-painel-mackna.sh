@@ -5,14 +5,17 @@
 #   bash instalar-painel-mackna.sh IP       usa esse endereco
 # Pode rodar de novo para trocar o endereco.
 set -euo pipefail
+[ -t 0 ] && trap 'r=$?; [ $r = 0 ] || { echo; echo "Nao terminou (codigo $r). Mande uma foto desta tela."; }' EXIT
 
-HOST="${1:-}"; [ -n "$HOST" ] || read -rp "Endereco do servidor (IP da rede ou do Tailscale): " HOST
+HOST="${1:-}"; [ -n "$HOST" ] || { echo "O notebook precisa estar na mesma rede do servidor, ou os dois no Tailscale."; echo "O IP aparece no servidor com o comando: hostname -I"; read -rp "Endereco do servidor (IP da rede ou do Tailscale): " HOST; }
 USUARIO="${MACKNA_USER:-}"; [ -n "$USUARIO" ] || read -rp "Usuario no servidor: " USUARIO
 PORTA="${MACKNA_PORT:-22}"
 SSH="$HOME/.ssh"; BIN="$HOME/.local/bin"; CFG="$HOME/.config/mackna"
 
 [ "$(id -u)" -ne 0 ] || { echo "Rode sem sudo, com seu usuario comum."; exit 1; }
 [[ "$HOST" =~ ^[A-Za-z0-9.:-]+$ && "$PORTA" =~ ^[0-9]+$ ]] && [[ "$USUARIO" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "Endereco, usuario ou porta invalidos."; exit 1; }
+
+timeout 6 bash -c "</dev/tcp/$HOST/$PORTA" 2>/dev/null || { echo "Nao alcancei $HOST na porta $PORTA. Confira o IP, se o servidor esta ligado e se o notebook esta na mesma rede."; exit 1; }
 
 echo "1/4 Programas"
 if ! command -v conky >/dev/null || ! command -v ssh >/dev/null; then

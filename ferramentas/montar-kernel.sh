@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compila o kernel e monta os pacotes. Uso: montar-kernel.sh VERSAO PASTA_DO_FONTE SAIDA
+# Compila o kernel, confere as opcoes obrigatorias e monta os pacotes. Uso: montar-kernel.sh VERSAO PASTA_DO_FONTE SAIDA
 set -euo pipefail
 export LOCALVERSION=
 V=$1; F=$(realpath "$2"); S=$(realpath "$3"); A=$(cd "$(dirname "$0")/.." && pwd); REV=${REV:-1}

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs: {forcar: {description: "Compilar mesmo sem versao nova (numero da revisao)", default: "", type: string}}
 permissions: {contents: read}
-concurrency: {group: kernel}
+concurrency: {group: kernel, cancel-in-progress: true}
 jobs:
   verificar:
     runs-on: ubuntu-24.04

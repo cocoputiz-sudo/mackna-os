@@ -6,6 +6,8 @@ grep -q '^ID=macknaos' /etc/os-release || { echo "Este computador nao usa o Mack
 grep -q '^/dev/mapper/disco / ' /etc/fstab || { echo "Instale o sistema no computador antes (icone Instalar)."; exit 1; }
 R=${MACKNA_REPO:-https://github.com/cocoputiz-sudo/mackna-os/releases/download/apt}
 echo '@CHAVE@' | base64 -d | gpg --batch --yes --dearmor -o /usr/share/keyrings/mackna-os.gpg; chmod 644 /usr/share/keyrings/mackna-os.gpg
+D=$(curl -fsSI --max-time 20 https://github.com | tr -d '\r' | awk 'tolower($1)=="date:"{sub(/^[^ ]+ /,"");print}' | tail -1 || true)
+if [ -n "$D" ]; then S=$(( $(date -d "$D" +%s) - $(date +%s) )); if [ "${S#-}" -gt 60 ]; then echo "Acertando o relogio."; date -s "$D" >/dev/null; fi; fi
 mkdir -p /etc/apt/sources.list.d; echo "deb [arch=amd64 signed-by=/usr/share/keyrings/mackna-os.gpg] $R ./" > /etc/apt/sources.list.d/mackna-os.list
 apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confold --no-install-recommends mackna-base mackna-kernel
-echo; echo "PRONTO. Saia e entre de novo: o icone Atualizar aparece na area de trabalho."
+echo; echo "PRONTO. Reinicie o computador: o icone Atualizar aparece na area de trabalho."

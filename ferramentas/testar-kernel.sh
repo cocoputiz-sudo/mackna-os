@@ -10,7 +10,7 @@ cat > i/init <<'I'
 #!/bin/busybox sh
 /bin/busybox --install -s /bin; export PATH=/bin:/sbin; mount -t proc p /proc; mount -t sysfs s /sys; mount -t devtmpfs d /dev
 f(){ echo "TESTE-FALHOU $1"; poweroff -f; }
-for m in iwlwifi i915 snd_hda_intel uvcvideo btusb zram kvm nf_tables; do modprobe $m || f "modulo $m"; done
+for m in rmi_smbus elan_i2c hid_multitouch rtsx_pci iwlwifi i915 snd_hda_intel uvcvideo btusb zram kvm nf_tables; do modprobe $m || f "modulo $m"; done
 n=0; while [ ! -b /dev/sda ] && [ $n -lt 30 ]; do sleep 1; n=$((n+1)); done; [ -b /dev/sda ] || f disco
 echo -n senha > /tmp/s; cryptsetup luksFormat --batch-mode --pbkdf pbkdf2 --pbkdf-force-iterations 1000 --key-file /tmp/s /dev/sda || f luksFormat
 cryptsetup open --key-file /tmp/s /dev/sda disco || f luksOpen

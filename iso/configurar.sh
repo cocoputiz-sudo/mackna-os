@@ -117,7 +117,7 @@ O="-o Dir::Etc::sourcelist=/tmp/f.list -o Dir::Etc::sourceparts=/dev/null -o Dir
 $C sh -c "export DEBIAN_FRONTEND=noninteractive; apt-get $O update; apt-get $O -y upgrade; apt-get $O -y -o Dpkg::Options::=--force-confnew install --no-install-recommends --reinstall --allow-downgrades /tmp/mackna-base_*.deb /tmp/linux-image-*.deb /tmp/mackna-kernel_*.deb" > /tmp/iso-pacotes.log 2>&1; r=$?
 umount $R/dev/pts $R/dev $R/proc; rm -f $R/usr/sbin/policy-rc.d $R/tmp/*.deb $R/boot/initrd.img-*; : > $R/etc/resolv.conf
 [ $r = 0 ] || { tail -5 /tmp/iso-pacotes.log; exit 1; }
-for a in atualizar monitor diagnostico; do cp -p $R/usr/share/applications/mackna-$a.desktop "$H/Área de trabalho/"; chmod 755 "$H/Área de trabalho/mackna-$a.desktop"; done
+for a in atualizar monitor diagnostico onedrive; do cp -p $R/usr/share/applications/mackna-$a.desktop "$H/Área de trabalho/"; chmod 755 "$H/Área de trabalho/mackna-$a.desktop"; done
 sed -i 's|xfce4-session-logout|/opt/mackna/monitor.sh|' $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
 mkdir -p $H/.config/mackna/migracoes; for m in $R/opt/mackna/migracoes/*.sh; do touch $H/.config/mackna/migracoes/$(basename $m); done
 $C chown -R mackna:mackna /home/mackna; : > $R/etc/machine-id

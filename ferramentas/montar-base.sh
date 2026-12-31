@@ -14,7 +14,7 @@ Architecture: all
 Maintainer: MackNa OS <mackna-os@users.noreply.github.com>
 Section: misc
 Priority: optional
-Depends: bash, sudo, libnotify-bin, wmctrl, restic, cups-client, openssh-client, grub2-common, systemd-timesyncd, tlp, i965-va-driver, btop, rtkit, gstreamer1.0-libav, libva-x11-2, mesa-utils, xclip, pciutils, cryptsetup-initramfs, gnome-keyring, python3
+Depends: bash, sudo, libnotify-bin, wmctrl, restic, cups-client, openssh-client, grub2-common, systemd-timesyncd, tlp, i965-va-driver, btop, rtkit, gstreamer1.0-libav, libva-x11-2, mesa-utils, xclip, pciutils, cryptsetup-initramfs, gnome-keyring, python3, fuse3, zenity, smartmontools
 Description: Visual, ferramentas e atualizador do MackNa OS
 C
 dpkg-deb --root-owner-group -Zxz --build "$T" "$S/mackna-base_${V}_all.deb"

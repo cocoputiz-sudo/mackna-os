@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OneDrive
+Exec=/opt/mackna/onedrive.sh
+Icon=/usr/share/mackna/onedrive.svg
+Terminal=false
+Categories=Network;

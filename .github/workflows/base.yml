@@ -14,6 +14,6 @@ jobs:
           set -euo pipefail
           for f in base/raiz/opt/mackna/*.sh base/raiz/opt/mackna/migracoes/*.sh ferramentas/*.sh; do bash -n "$f"; done
           shellcheck -S error -s bash base/raiz/opt/mackna/*.sh ferramentas/*.sh
-          mkdir -p novos; ferramentas/montar-base.sh "$(cat base/versao)" novos
+          mkdir -p novos; ferramentas/montar-base.sh "$(cat base/versao)" novos; ferramentas/baixar-rclone.sh novos
       - env: {GH_TOKEN: "${{ github.token }}", APT_CHAVE: "${{ secrets.APT_CHAVE }}"}
         run: ferramentas/publicar.sh novos

@@ -2,6 +2,6 @@ Package: *
 Pin: release o=MacknaOS
 Pin-Priority: -1
 
-Package: mackna-base mackna-kernel /^linux-image-.*-mackna$/
+Package: mackna-base mackna-kernel rclone /^linux-image-.*-mackna$/
 Pin: release o=MacknaOS
 Pin-Priority: 990

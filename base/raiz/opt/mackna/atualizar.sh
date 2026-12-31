@@ -13,5 +13,5 @@ sudo env DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::=--force-co
 /opt/mackna/ao-entrar.sh --so-mudancas; sudo /opt/mackna/limpar-kernels.sh; sudo /opt/mackna/verificar.sh --sem-buscar
 novo=$(ls -1 /boot/vmlinuz-* | sed 's|.*/vmlinuz-||' | sort -V | tail -1)
 echo; echo "PRONTO."
-[ "$novo" != "$(uname -r)" ] && echo "Ha um kernel novo ($novo). Reinicie quando puder." && echo "Se algo falhar, ao ligar escolha a segunda linha (Advanced options) e depois o kernel anterior."
+[ "$novo" != "$(uname -r)" ] && echo "Ha um kernel novo ($novo). Reinicie quando puder." && echo "Se algo falhar, ao ligar aperte F9 varias vezes, escolha Advanced options e depois o kernel anterior."
 fim 0

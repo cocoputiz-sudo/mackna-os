@@ -4,3 +4,4 @@
 /etc/tlp.d/60-mackna-desempenho.conf
 /etc/sysctl.d/60-mackna.conf
 /etc/xdg/autostart/mackna-cofre.desktop
+/etc/grub.d/42_mackna

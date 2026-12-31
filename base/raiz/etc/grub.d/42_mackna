@@ -1,0 +1,14 @@
+#!/bin/sh
+# Liga direto no modo normal. O menu so aparece com F9 (ou Esc) nos primeiros segundos.
+cat <<'G'
+if [ "${mackna_menu}" = 1 ]; then
+  set timeout_style=menu
+  set timeout=-1
+else
+  menuentry "Escolher como ligar (F9)" --hotkey=f9 --id mackna-menu {
+    set mackna_menu=1
+    export mackna_menu
+    configfile $prefix/grub.cfg
+  }
+fi
+G

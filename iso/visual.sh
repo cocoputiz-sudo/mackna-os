@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tema, barra superior e dock
+# Tema e barra unica embaixo
 R=$1; X=$R/home/mackna/.config/xfce4; P=$X/xfconf/xfce-perchannel-xml; mkdir -p $P $X/panel
 x(){ printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="%s" version="1.0">\n%s\n</channel>\n' "$1" "$(cat)" > $P/$1.xml; }
 x xsettings <<'E'
@@ -8,21 +8,18 @@ x xsettings <<'E'
 <property name="Xft" type="empty"><property name="Antialias" type="int" value="1"/><property name="HintStyle" type="string" value="hintslight"/><property name="RGBA" type="string" value="rgb"/></property>
 E
 x xfwm4 <<'E'
-<property name="general" type="empty"><property name="theme" type="string" value="Arc-Dark"/><property name="title_font" type="string" value="Inter Semi-Bold 10"/><property name="button_layout" type="string" value="O|HMC"/><property name="use_compositing" type="bool" value="true"/><property name="workspace_count" type="int" value="2"/></property>
+<property name="general" type="empty"><property name="theme" type="string" value="Arc-Dark"/><property name="title_font" type="string" value="Inter Semi-Bold 10"/><property name="button_layout" type="string" value="O|HMC"/><property name="use_compositing" type="bool" value="true"/><property name="workspace_count" type="int" value="2"/><property name="wrap_windows" type="bool" value="false"/><property name="wrap_workspaces" type="bool" value="false"/><property name="tile_on_move" type="bool" value="true"/></property>
 E
 x xfce4-power-manager <<'E'
 <property name="xfce4-power-manager" type="empty"><property name="show-panel-label" type="int" value="1"/><property name="show-tray-icon" type="bool" value="false"/><property name="critical-power-level" type="uint" value="10"/><property name="critical-power-action" type="uint" value="3"/></property>
 E
 x xfce4-panel <<'E'
 <property name="configver" type="int" value="2"/>
-<property name="panels" type="array"><value type="int" value="1"/><value type="int" value="2"/>
+<property name="panels" type="array"><value type="int" value="1"/>
 <property name="dark-mode" type="bool" value="true"/>
-<property name="panel-1" type="empty"><property name="position" type="string" value="p=6;x=0;y=0"/><property name="length" type="double" value="100"/><property name="position-locked" type="bool" value="true"/><property name="size" type="uint" value="30"/><property name="icon-size" type="uint" value="18"/>
+<property name="panel-1" type="empty"><property name="position" type="string" value="p=10;x=0;y=0"/><property name="length" type="double" value="100"/><property name="position-locked" type="bool" value="true"/><property name="size" type="uint" value="44"/><property name="icon-size" type="uint" value="28"/>
 <property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.07"/><value type="double" value="0.10"/><value type="double" value="0.18"/><value type="double" value="0.82"/></property>
-<property name="plugin-ids" type="array"><value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/><value type="int" value="7"/><value type="int" value="8"/><value type="int" value="9"/></property></property>
-<property name="panel-2" type="empty"><property name="position" type="string" value="p=10;x=0;y=0"/><property name="length" type="double" value="1"/><property name="position-locked" type="bool" value="true"/><property name="size" type="uint" value="52"/><property name="icon-size" type="uint" value="38"/><property name="autohide-behavior" type="uint" value="1"/>
-<property name="background-style" type="uint" value="1"/><property name="background-rgba" type="array"><value type="double" value="0.07"/><value type="double" value="0.10"/><value type="double" value="0.18"/><value type="double" value="0.70"/></property>
-<property name="plugin-ids" type="array"><value type="int" value="21"/><value type="int" value="22"/><value type="int" value="23"/><value type="int" value="24"/><value type="int" value="25"/></property></property>
+<property name="plugin-ids" type="array"><value type="int" value="1"/><value type="int" value="21"/><value type="int" value="22"/><value type="int" value="23"/><value type="int" value="24"/><value type="int" value="25"/><value type="int" value="2"/><value type="int" value="3"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/><value type="int" value="7"/><value type="int" value="8"/><value type="int" value="9"/></property></property>
 </property>
 <property name="plugins" type="empty">
 <property name="plugin-1" type="string" value="whiskermenu"><property name="button-icon" type="string" value="view-app-grid-symbolic"/><property name="show-button-title" type="bool" value="false"/><property name="favorites" type="array"><value type="string" value="com.anthropic.Claude.desktop"/><value type="string" value="chatgpt.desktop"/><value type="string" value="firefox-esr.desktop"/><value type="string" value="mackna-pjeoffice.desktop"/><value type="string" value="libreoffice-writer.desktop"/><value type="string" value="libreoffice-calc.desktop"/><value type="string" value="atril.desktop"/><value type="string" value="thunar.desktop"/><value type="string" value="xfce4-settings-manager.desktop"/></property></property>

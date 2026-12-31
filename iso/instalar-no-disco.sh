@@ -47,7 +47,7 @@ for d in proc sys dev; do mount --rbind /$d $T/$d && mount --make-rslave $T/$d; 
 K=$(uname -r); printf '[Seat:*]\nautologin-user=mackna\nautologin-user-timeout=0\nautologin-session=xfce\n' > $T/etc/lightdm/lightdm.conf.d/45-mackna-senha-unica.conf; echo ligada > $T/var/lib/mackna/senha-unica
 chroot $T update-initramfs -c -k $K >/tmp/initramfs.log 2>&1 || erro "falha no initramfs, veja /tmp/initramfs.log"
 lsinitramfs $T/boot/initrd.img-$K > /tmp/initramfs.lista 2>/dev/null; grep -q 'sbin/cryptsetup' /tmp/initramfs.lista || erro "initramfs sem suporte ao disco criptografado"; grep -q chave-disco /tmp/initramfs.lista || erro "initramfs sem o pedido de senha"
-chroot $T update-grub >/tmp/grub0.log 2>&1; grep -q "vmlinuz-$K root=/dev/mapper/disco" $T/boot/grub/grub.cfg || erro "menu de inicializacao incompleto, veja /tmp/grub0.log"
+chroot $T update-grub >/tmp/grub0.log 2>&1; grep -Eq "vmlinuz-$K root=(UUID=$U|/dev/mapper/disco) " $T/boot/grub/grub.cfg || erro "menu de inicializacao incompleto, veja /tmp/grub0.log"
 umount -R $T/dev $T/sys $T/proc
 echo "4/5 Instalando a inicializacao"
 grub-install --target=i386-pc --boot-directory=$T/boot $D >/tmp/grub1.log 2>&1 || erro "GRUB BIOS falhou, veja /tmp/grub1.log"
